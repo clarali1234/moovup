@@ -66,7 +66,7 @@ class TestTimeBasedLeaking:
         allowed, limiter = allow_request(limiter, "user1", timestamp=2)
         assert allowed is True
         state = get_bucket_state(limiter, "user1")
-        assert state["level"] == 3.0
+        assert state["level"] == 4.0  # leaked to 3, then +1 for allowed request
 
 
 class TestMultipleUsers:
@@ -98,10 +98,10 @@ class TestRejectedRequestUpdatesLeak:
             allowed, limiter = allow_request(limiter, "user1", timestamp=0)
             assert allowed is True
 
-        allowed, limiter = allow_request(limiter, "user1", timestamp=3)
+        allowed, limiter = allow_request(limiter, "user1", timestamp=0.5)
         assert allowed is False
         state = get_bucket_state(limiter, "user1")
-        assert state["level"] == 2.0
+        assert state["level"] == 4.5  # leaked 0.5 units, request not added
 
 
 class TestCreateRateLimiter:
